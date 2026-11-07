@@ -1,17 +1,76 @@
 
 @import "tailwindcss";
 
-/* Enable Tailwind dark mode using  ThemeContext */
+/* =====================================
+   RESQMEAL GLOBAL DARK MODE
+===================================== */
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Global styles */
+
+/* =====================================
+   RESQMEAL TYPOGRAPHY
+   Tailwind CSS v4
+===================================== */
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+
 * {
   box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  font-family: Arial, sans-serif;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  transition: background-color 300ms ease, color 300ms ease;
 }
+
+/* Remove default button and input font differences */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Prevent horizontal overflow */
+
+#root {
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Smooth transitions for theme changes */
+
+* {
+  transition-property: background-color, border-color, color;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+}
+
+/* Respect reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
