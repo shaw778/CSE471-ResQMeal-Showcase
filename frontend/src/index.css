@@ -1,7 +1,17 @@
 
 @import "tailwindcss";
 
+/* Enable Tailwind dark mode using our ThemeContext */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Global styles */
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
   font-family: Arial, sans-serif;
 }
