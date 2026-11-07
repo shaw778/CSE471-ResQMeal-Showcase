@@ -1,15 +1,17 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 function Login() {
+
+  const navigate = useNavigate()
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   })
 
   const [showPassword, setShowPassword] = useState(false)
-
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState('')
@@ -30,11 +32,10 @@ function Login() {
 
     setMessage('')
     setMessageType('')
-
     setLoading(true)
 
     try {
-      // Login API will be connected in the next step
+
       const response = await fetch(
         'http://localhost:5000/api/auth/login',
         {
@@ -52,30 +53,50 @@ function Login() {
         throw new Error(data.message || 'Login failed.')
       }
 
-     // Save authentication token
-     sessionStorage.setItem('token', data.token)
+      // Verify required login response
+      if (!data.token || !data.user) {
+        throw new Error('Invalid login response from server.')
+      }
 
-     // Save logged-in user information
-     sessionStorage.setItem('user', JSON.stringify(data.user))
+      // Save authentication token
+      sessionStorage.setItem('token', data.token)
 
-     // Display welcome message
-     setMessage(`Welcome back, ${data.user.name}!`)
-     setMessageType('success')
+      // Save logged-in user information
+      sessionStorage.setItem('user', JSON.stringify(data.user))
+
+      // Redirect to common dashboard
+      navigate('/dashboard', { replace: true })
 
     } catch (error) {
+
       setMessage(
         error.message || 'Unable to connect to the server. Please try again.'
       )
+
       setMessageType('error')
+
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#F3EBDD] flex items-center justify-center px-4 py-10">
 
-      <div className="bg-[#FFFCF5] border border-[#E8DDC9] shadow-xl rounded-3xl w-full max-w-md p-8 sm:p-10">
+    <div className="
+      min-h-screen
+      bg-[#F3EBDD] dark:bg-[#171D19]
+      flex items-center justify-center
+      px-4 py-10
+      transition-colors duration-300
+    ">
+
+      <div className="
+        bg-[#FFFCF5] dark:bg-[#202923]
+        border border-[#E8DDC9] dark:border-[#3D4A40]
+        shadow-xl rounded-3xl
+        w-full max-w-md p-8 sm:p-10
+        transition-colors duration-300
+      ">
 
         {/* Logo and Heading */}
         <div className="text-center mb-8">
@@ -84,15 +105,15 @@ function Login() {
             🌱
           </div>
 
-          <h1 className="text-4xl font-bold text-[#237A45]">
+          <h1 className="text-4xl font-bold text-[#237A45] dark:text-[#A5D6A7]">
             ResQMeal
           </h1>
 
-          <p className="text-[#7A756A] mt-2">
+          <p className="text-[#7A756A] dark:text-[#A8B5A9] mt-2">
             Welcome back!
           </p>
 
-          <p className="text-[#625E54] text-sm mt-1">
+          <p className="text-[#625E54] dark:text-[#E0E6DF] text-sm mt-1">
             Login to continue making a difference.
           </p>
 
@@ -103,7 +124,8 @@ function Login() {
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-semibold text-[#625E54] mb-2">
+
+            <label className="block text-sm font-semibold text-[#625E54] dark:text-[#E0E6DF] mb-2">
               Email Address
             </label>
 
@@ -114,18 +136,28 @@ function Login() {
               onChange={handleChange}
               placeholder="Enter your email"
               autoComplete="email"
-              className="w-full px-4 py-3 rounded-xl border border-[#DED3BF] bg-white text-gray-700 outline-none focus:ring-2 focus:ring-[#6B8F71]"
+              className="
+                w-full px-4 py-3 rounded-xl
+                border border-[#DED3BF] dark:border-[#3D4A40]
+                bg-white dark:bg-[#293A30]
+                text-gray-700 dark:text-[#E0E6DF]
+                placeholder:text-gray-400 dark:placeholder:text-[#A8B5A9]
+                outline-none focus:ring-2 focus:ring-[#6B8F71]
+              "
               required
             />
+
           </div>
 
           {/* Password */}
           <div>
-            <label className="block text-sm font-semibold text-[#625E54] mb-2">
+
+            <label className="block text-sm font-semibold text-[#625E54] dark:text-[#E0E6DF] mb-2">
               Password
             </label>
 
             <div className="relative">
+
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="password"
@@ -133,7 +165,14 @@ function Login() {
                 onChange={handleChange}
                 placeholder="Enter your password"
                 autoComplete="current-password"
-                className="w-full px-4 py-3 pr-16 rounded-xl border border-[#DED3BF] bg-white text-gray-700 outline-none focus:ring-2 focus:ring-[#6B8F71]"
+                className="
+                  w-full px-4 py-3 pr-16 rounded-xl
+                  border border-[#DED3BF] dark:border-[#3D4A40]
+                  bg-white dark:bg-[#293A30]
+                  text-gray-700 dark:text-[#E0E6DF]
+                  placeholder:text-gray-400 dark:placeholder:text-[#A8B5A9]
+                  outline-none focus:ring-2 focus:ring-[#6B8F71]
+                "
                 required
               />
 
@@ -141,32 +180,37 @@ function Login() {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#237A45] hover:text-[#195D34]"
+                className="
+                  absolute right-4 top-1/2 -translate-y-1/2
+                  text-sm font-semibold
+                  text-[#237A45] dark:text-[#A5D6A7]
+                  hover:text-[#195D34]
+                "
               >
                 {showPassword ? 'Hide' : 'Show'}
               </button>
+
             </div>
+
           </div>
 
           {/* Forgot Password */}
           <div className="text-right">
+
             <button
               type="button"
-              className="text-sm text-[#237A45] font-medium hover:underline"
+              className="text-sm text-[#237A45] dark:text-[#A5D6A7] font-medium hover:underline"
             >
               Forgot Password?
             </button>
+
           </div>
 
-          {/* Success / Error Message */}
+          {/* Error Message */}
           {message && (
             <div
               role="alert"
-              className={`p-3 rounded-xl text-sm text-center ${
-                messageType === 'success'
-                  ? 'bg-green-100 text-green-800 border border-green-200'
-                  : 'bg-red-100 text-red-700 border border-red-200'
-              }`}
+              className="p-3 rounded-xl text-sm text-center bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800"
             >
               {message}
             </div>
@@ -176,7 +220,14 @@ function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#237A45] text-white py-3 rounded-xl font-semibold text-lg hover:bg-[#195D34] transition duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="
+              w-full bg-[#237A45] dark:bg-[#39834D]
+              text-white py-3 rounded-xl
+              font-semibold text-lg
+              hover:bg-[#195D34] dark:hover:bg-[#4B9A5E]
+              transition duration-300
+              disabled:opacity-60 disabled:cursor-not-allowed
+            "
           >
             {loading ? 'Logging In...' : 'Login'}
           </button>
@@ -184,24 +235,29 @@ function Login() {
         </form>
 
         {/* Registration Link */}
-        <p className="text-center text-sm text-[#7A756A] mt-7">
+        <p className="text-center text-sm text-[#7A756A] dark:text-[#A8B5A9] mt-7">
+
           Don't have an account?{' '}
+
           <Link
             to="/register"
-            className="text-[#237A45] font-semibold hover:underline"
+            className="text-[#237A45] dark:text-[#A5D6A7] font-semibold hover:underline"
           >
             Register here
           </Link>
+
         </p>
 
         {/* Back to Home */}
         <div className="text-center mt-5">
+
           <Link
             to="/"
-            className="text-sm text-[#8B8170] hover:text-[#237A45]"
+            className="text-sm text-[#8B8170] dark:text-[#A8B5A9] hover:text-[#237A45] dark:hover:text-[#A5D6A7]"
           >
             ← Back to Home
           </Link>
+
         </div>
 
       </div>

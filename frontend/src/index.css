@@ -1,7 +1,7 @@
 
 @import "tailwindcss";
 
-/* Enable Tailwind dark mode using our ThemeContext */
+/* Enable Tailwind dark mode using  ThemeContext */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* Global styles */
