@@ -1,13 +1,32 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import bcrypt from 'bcryptjs'
 import connectDB from './config/db.js'
+import User from './models/User.js'
 import authRoutes from './routes/authRoutes.js'
 import volunteerRoutes from './routes/volunteerRoutes.js'
 import foodClaimRoutes from './routes/foodClaimRoutes.js'
 import { seedSampleFoodListings } from './controllers/foodClaimController.js'
 
 dotenv.config()
+
+const seedDemoAdmin = async () => {
+  const existing = await User.findOne({ email: 'admin@resqmeal.com' })
+  if (!existing) {
+    const hashedPassword = await bcrypt.hash('Admin@1234', 12)
+    await User.create({
+      name: 'Demo Admin',
+      email: 'admin@resqmeal.com',
+      phone: '01700000000',
+      password: hashedPassword,
+      role: 'admin',
+      isVerified: true,
+      isApproved: true,
+    })
+    console.log('Demo admin seeded: admin@resqmeal.com / Admin@1234')
+  }
+}
 
 const app = express()
 
@@ -39,6 +58,7 @@ const startServer = async () => {
   try {
     await connectDB()
     await seedSampleFoodListings()
+    await seedDemoAdmin()
 
     const PORT = process.env.PORT || 5000
 

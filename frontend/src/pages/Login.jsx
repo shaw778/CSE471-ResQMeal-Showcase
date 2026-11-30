@@ -232,6 +232,28 @@ function Login() {
             {loading ? 'Logging In...' : 'Login'}
           </button>
 
+          {/* Local Dev Quick-Fill (only shown in Vite dev mode) */}
+          {import.meta.env.DEV && (
+            <button
+              type="button"
+              onClick={() =>
+                setFormData({
+                  email: 'admin@resqmeal.com',
+                  password: 'Admin@1234',
+                })
+              }
+              className="
+                w-full py-2.5 rounded-xl text-sm font-medium
+                border border-[#DED3BF] dark:border-[#3D4A40]
+                text-[#625E54] dark:text-[#A8B5A9]
+                hover:bg-[#F3EBDD] dark:hover:bg-[#293A30]
+                transition cursor-pointer
+              "
+            >
+              Fill Demo Admin Login (admin@resqmeal.com)
+            </button>
+          )}
+
         </form>
 
         {/* Registration Link */}
