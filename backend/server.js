@@ -1,7 +1,10 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import dns from 'dns'
 import bcrypt from 'bcryptjs'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import connectDB from './config/db.js'
 import User from './models/User.js'
 import authRoutes from './routes/authRoutes.js'
@@ -10,6 +13,12 @@ import foodClaimRoutes from './routes/foodClaimRoutes.js'
 import { seedSampleFoodListings } from './controllers/foodClaimController.js'
 
 dotenv.config()
+
+// Use Google DNS to ensure MongoDB SRV records resolve correctly
+dns.setServers(['8.8.8.8', '8.8.4.4'])
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 const seedDemoAdmin = async () => {
   const existing = await User.findOne({ email: 'admin@resqmeal.com' })
@@ -30,28 +39,33 @@ const seedDemoAdmin = async () => {
 
 const app = express()
 
-// Middleware MUST come before routes
-app.use(
-  cors({
-    origin: 'http://localhost:5173',
-    credentials: true,
-  })
-)
+// CORS — allow all origins in production (Render), restrict to localhost in dev
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? true  // allow all origins — Render serves frontend from same domain
+  : 'http://localhost:5173'
+
+app.use(cors({ origin: allowedOrigins, credentials: true }))
 
 app.use(express.json())
 
-// Routes
+// API Routes
 app.use('/api/auth', authRoutes)
 app.use('/api/volunteer', volunteerRoutes)
 app.use('/api', foodClaimRoutes)
 
-// Health check route
-app.get('/', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: 'Welcome to ResQMeal API!',
+// Serve React frontend in production
+if (process.env.NODE_ENV === 'production') {
+  const frontendDist = path.join(__dirname, '..', 'frontend', 'dist')
+  app.use(express.static(frontendDist))
+  // Catch-all: serve index.html for any non-API route (SPA routing)
+  app.use((req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'))
   })
-})
+} else {
+  app.get('/', (req, res) => {
+    res.status(200).json({ success: true, message: 'Welcome to ResQMeal API!' })
+  })
+}
 
 // Start server after database connects
 const startServer = async () => {
