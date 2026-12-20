@@ -20,3 +20,21 @@ services:
         sync: false
       - key: VAPID_SUBJECT
         sync: false
+      # Email: Resend HTTPS API (Gmail SMTP is blocked on Render free).
+      # EMAIL_USER/EMAIL_PASS are only a local-dev SMTP fallback.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      # Permanent food-photo storage; without these, photos live on
+      # ephemeral local disk and vanish on deploy/restart.
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

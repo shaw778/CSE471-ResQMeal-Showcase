@@ -1,8 +1,15 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import multer from "multer";
 
-const uploadDir = "uploads/food";
+// Absolute path inside backend/, so uploads land in the same place no
+// matter which folder the server process is started from. Note: on
+// Render's free tier this disk is ephemeral - uploaded files are lost
+// on every deploy/restart, so photos must be re-uploaded after a
+// deploy (or moved to object storage such as Cloudinary/S3).
+const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const uploadDir = path.join(backendDir, "uploads", "food");
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({

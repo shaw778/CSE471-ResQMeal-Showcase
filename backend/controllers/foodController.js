@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import FoodListing from "../models/FoodListing.js";
 import Claim from "../models/Claim.js";
 import Delivery from "../models/Delivery.js";
+import { uploadPhotoToCloudinary } from "../utils/cloudinaryUpload.js";
 
 const activeListingStatuses = ["available", "Available", "claimed", "Claimed"];
 
@@ -194,7 +195,18 @@ export const createFoodListing = async (req, res) => {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ message: "Please upload at least one food photo" });
     }
-    const photos = req.files.map((file) => `/uploads/food/${file.filename}`);
+    // Prefer permanent Cloudinary URLs when configured; local /uploads
+    // paths are wiped by Render deploys/restarts. A Cloudinary failure
+    // falls back to the local path so posting still works.
+    const photos = [];
+    for (const file of req.files) {
+      try {
+        photos.push((await uploadPhotoToCloudinary(file)) || `/uploads/food/${file.filename}`);
+      } catch (error) {
+        console.error("Cloudinary upload failed, keeping local photo:", error.message);
+        photos.push(`/uploads/food/${file.filename}`);
+      }
+    }
 
     const listing = await FoodListing.create({
       donor: req.user._id,

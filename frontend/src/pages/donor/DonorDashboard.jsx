@@ -316,6 +316,10 @@ function DonorDashboard() {
                       <img
                         src={`${API_URL}${listing.photos[0]}`}
                         alt={listing.foodName}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = '/assets/figma/food-biryani.png'
+                        }}
                         className="w-full h-full object-cover"
                       />
                     ) : (

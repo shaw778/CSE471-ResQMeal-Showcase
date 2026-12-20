@@ -82,11 +82,13 @@ export const approveVerification = async (req, res) => {
     await verification.save();
     await User().findByIdAndUpdate(verification.user._id, { isApproved: true }); // verified badge
 
-    const email = await sendEmail({ to: verification.user.email, ...approvedEmail(verification.user.name) });
+    // Do not make the admin wait on email delivery (SMTP can be slow or
+    // blocked); the approval above is already saved.
+    sendEmail({ to: verification.user.email, ...approvedEmail(verification.user.name) }).catch(() => {});
 
     res.status(200).json({
       message: `${verification.user.name} is now verified`,
-      emailSent: email.sent,
+      emailQueued: true,
       verification,
     });
   } catch (error) {
@@ -109,11 +111,11 @@ export const rejectVerification = async (req, res) => {
     await verification.save();
     await User().findByIdAndUpdate(verification.user._id, { isApproved: false });
 
-    const email = await sendEmail({ to: verification.user.email, ...rejectedEmail(verification.user.name, reason) });
+    sendEmail({ to: verification.user.email, ...rejectedEmail(verification.user.name, reason) }).catch(() => {});
 
     res.status(200).json({
       message: `Verification of ${verification.user.name} was rejected`,
-      emailSent: email.sent,
+      emailQueued: true,
       verification,
     });
   } catch (error) {

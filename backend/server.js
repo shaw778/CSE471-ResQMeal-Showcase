@@ -65,7 +65,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 
 // Member 1: food listings, impact, verification and admin (Modules 1, 2, 3)
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 app.use("/api/impact", impactRoutes);
 app.use("/api/verification", verificationRoutes);
 app.use("/api/admin", adminRoutes);
@@ -91,6 +91,12 @@ app.use("/api", foodClaimRoutes);
 
 // Member 1 food listing routes (after foodClaimRoutes so /api/food/available goes to the claims feature)
 app.use("/api/food", foodRoutes);
+
+// Missing API routes / uploaded files should be a real 404, not the
+// SPA page (which made broken food photos look like HTML responses).
+app.use(["/api", "/uploads"], (req, res) => {
+  res.status(404).json({ message: "Not found" });
+});
 
 // Serve React frontend in production
 if (process.env.NODE_ENV === "production") {

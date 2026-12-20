@@ -140,7 +140,7 @@ function AdminPanel() {
     return data
   }
 
-  const emailText = (data) => (data.emailSent ? ' An email was sent to the user.' : ' (Email could not be sent.)')
+  const emailText = (data) => (data.emailQueued ? ' An email to the user is on its way.' : data.emailSent ? ' An email was sent to the user.' : ' (Email could not be sent.)')
 
   const handleApprove = async (request) => {
     setBusyId(request._id)

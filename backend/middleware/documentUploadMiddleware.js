@@ -1,10 +1,12 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import multer from "multer";
 
 // Verification documents are private: they are NOT inside the public "uploads" folder,
 // so they can only be opened through the protected API (owner or admin).
-export const VERIFICATION_DIR = "private/verification";
+const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const VERIFICATION_DIR = path.join(backendDir, "private", "verification");
 fs.mkdirSync(VERIFICATION_DIR, { recursive: true });
 
 const ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png"];
