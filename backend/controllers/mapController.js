@@ -1,4 +1,5 @@
 import FoodListing from '../models/FoodListing.js'
+import { searchAddress, reverseAddress } from '../utils/geocoding.js'
 
 // Haversine formula to compute distance in km between two [lat, lng] points
 function calculateDistanceKm(lat1, lng1, lat2, lng2) {
@@ -123,24 +124,8 @@ export const geocodeAddress = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Address is required.' })
     }
 
-    const url = new URL('https://nominatim.openstreetmap.org/search')
-    url.searchParams.set('q', address)
-    url.searchParams.set('format', 'jsonv2')
-    url.searchParams.set('limit', '5')
-    const response = await fetch(url, {
-      headers: { 'User-Agent': 'ResQMeal/1.0 (academic project)' },
-    })
-    if (!response.ok) throw new Error('Geocoding service unavailable.')
-
-    const results = await response.json()
-    return res.status(200).json({
-      success: true,
-      data: results.map((item) => ({
-        label: item.display_name,
-        lat: Number(item.lat),
-        lng: Number(item.lon),
-      })),
-    })
+    const data = await searchAddress(address, 5)
+    return res.status(200).json({ success: true, data })
   } catch (error) {
     return res.status(502).json({ success: false, message: error.message })
   }
@@ -164,20 +149,11 @@ export const reverseGeocode = async (req, res) => {
       })
     }
 
-    const url = new URL('https://nominatim.openstreetmap.org/reverse')
-    url.searchParams.set('lat', String(lat))
-    url.searchParams.set('lon', String(lng))
-    url.searchParams.set('format', 'jsonv2')
-    const response = await fetch(url, {
-      headers: { 'User-Agent': 'ResQMeal/1.0 (academic project)' },
-    })
-    if (!response.ok) throw new Error('Reverse geocoding service unavailable.')
-
-    const result = await response.json()
-    if (!result.display_name) {
+    const address = await reverseAddress(lat, lng)
+    if (!address) {
       return res.status(404).json({ success: false, message: 'No address was found for this map location.' })
     }
-    return res.status(200).json({ success: true, address: result.display_name })
+    return res.status(200).json({ success: true, address })
   } catch (error) {
     return res.status(502).json({ success: false, message: error.message })
   }

@@ -1,12 +1,13 @@
 // Coordinates and travel time for the delivery features (Member-4)
 //
-// Uses two free OpenStreetMap services (no API key needed):
-//   Nominatim - turns an address into coordinates
-//   OSRM      - gives the driving route and travel time
+// Uses free OpenStreetMap services (no API key needed):
+//   Photon/Nominatim - turn an address into coordinates (see geocoding.js)
+//   OSRM             - gives the driving route and travel time
 // If they can't be reached, it falls back to a straight-line estimate,
 // so the app keeps working offline.
 
-const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
+import { searchAddress } from "./geocoding.js";
+
 const OSRM_URL = "https://router.project-osrm.org/route/v1/driving";
 
 // OSRM assumes clear roads; Dhaka traffic is slower, so add 50%
@@ -113,21 +114,11 @@ export const geocode = async (address) => {
   if (geocodeCache.has(key)) return geocodeCache.get(key);
   if (Date.now() - (geocodeMisses.get(key) || 0) < RETRY_AFTER_MS) return null;
 
-  const variants = addressVariants(address);
-
-  for (let i = 0; i < variants.length; i += 1) {
-    // Nominatim allows about one request per second
-    if (i > 0) await sleep(1100);
-
+  for (const variant of addressVariants(address)) {
     try {
-      const url = `${NOMINATIM_URL}?format=json&limit=1&countrycodes=bd&q=${encodeURIComponent(variants[i])}`;
-      const results = await fetchJson(url);
-
-      if (Array.isArray(results) && results.length) {
-        const point = {
-          lat: Number(results[0].lat),
-          lng: Number(results[0].lon),
-        };
+      const results = await searchAddress(variant, 1);
+      if (results.length) {
+        const point = { lat: results[0].lat, lng: results[0].lng };
         geocodeCache.set(key, point);
         return point;
       }
